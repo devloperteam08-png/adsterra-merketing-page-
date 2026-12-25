@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube Studio — Admin Panel (11 Ad Slots)</title>
+  <style>
+    :root { --bg:#f9f9f9; --card:#fff; --border:#e0e0e0; --text:#0f0f0f; --muted:#606060; --red:#ff0000; --blue:#065fd4; --ok:#16a34a; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); padding:20px; }
+    .wrap { max-width:1100px; margin:0 auto; }
+    .top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:18px; }
+    .panel { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; margin-bottom:16px; box-shadow:0 1px 3px rgba(0,0,0,0.04); }
+    .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; }
+    .grid3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; }
+    .ad-card { background:#f8f9fa; border:1px solid var(--border); border-radius:10px; padding:12px; }
+    .ad-card h4 { font-size:.88rem; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; }
+    .badge { font-size:.68rem; padding:2px 7px; border-radius:999px; background:#065fd4; color:#fff; font-weight:700; }
+    .badge.top { background:#16a34a; } .badge.link { background:#ea580c; }
+    label { display:block; font-size:.8rem; color:var(--muted); margin-bottom:4px; font-weight:600; }
+    input, select, textarea { width:100%; padding:8px 10px; border-radius:8px; border:1px solid #ccc; background:#fff; color:#0f0f0f; font-size:.86rem; }
+    textarea { min-height:72px; font-family:monospace; }
+    .btn { padding:9px 14px; border:none; border-radius:8px; font-weight:600; cursor:pointer; color:#fff; background:#0f0f0f; text-decoration:none; display:inline-block; font-size:.85rem; }
+    .btn.ok { background:var(--ok); } .btn.red { background:var(--red); } .btn.blue { background:var(--blue); }
+    .post-row { background:#f8f9fa; border:1px solid var(--border); border-radius:10px; padding:12px; margin-top:10px; }
+    .post-head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .cmt-box { margin-top:8px; padding-top:8px; border-top:1px solid #e5e5e5; }
+    .cmt-line { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:.82rem; padding:3px 0; }
+    .preview-box img, .preview-box video { max-width:240px; max-height:140px; border-radius:8px; border:1px solid var(--border); margin-top:8px; }
+    .msg { color:var(--ok); font-size:.85rem; font-weight:600; margin-left:8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h1>YouTube Studio — Admin Panel (11 Ad Slots)</h1>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn ok" id="downloadBtn">Download data.json</button>
+        <label class="btn blue" style="cursor:pointer;margin:0;">Import data.json<input type="file" id="importFile" accept=".json,application/json" style="display:none;" /></label>
+        <a class="btn" href="./index.html" target="_blank">View Site</a>
+      </div>
+    </div>
+
+    <!-- 1. Add Video / Photo -->
+    <div class="panel">
+      <h3 style="margin-bottom:10px;">1. Upload / Add Video or Photo</h3>
+      <div class="grid3">
+        <div><label>Title</label><input id="vTitle" placeholder="Video title" /></div>
+        <div><label>Channel Name</label><input id="vChannel" value="Viral Studio" /></div>
+        <div><label>Category</label><input id="vCat" value="Trending" /></div>
+        <div><label>Duration (MM:SS)</label><input id="vDur" placeholder="05:20" /></div>
+        <div><label>Views</label><input id="vViews" value="1.2K" /></div>
+        <div><label>Published Time</label><input id="vTime" value="Just now" /></div>
+        <div><label>Browse Image / Video</label><input type="file" id="mediaBrowser" accept="image/*,video/*" /></div>
+        <div><label>Thumbnail / Photo URL</label><input id="vThumb" placeholder="https://..." /></div>
+        <div><label>Video (.mp4) or Link URL</label><input id="vUrl" placeholder="https://..." /></div>
+      </div>
+      <div style="margin-top:10px;"><label>Description</label><textarea id="vDesc" placeholder="Video description..."></textarea></div>
+      <div id="previewBox" class="preview-box"></div>
+      <div style="margin-top:12px;">
+        <button type="button" class="btn ok" id="addVideoBtn">+ Add Video</button>
+        <span id="vidMsg" class="msg"></span>
+      </div>
+    </div>
+
+    <!-- 2. Add Comment with Link -->
+    <div class="panel">
+      <h3 style="margin-bottom:10px;">2. Add Comment (with Link) to Any Video</h3>
+      <div class="grid3">
+        <div><label>Select Video</label><select id="cmtVidSelect"></select></div>
+        <div><label>Author Name</label><input id="cmtAuthor" value="Admin" /></div>
+        <div><label>Comment Text</label><input id="cmtText" placeholder="Watch full clip here..." /></div>
+        <div><label>Link URL (https://...)</label><input id="cmtLink" type="url" placeholder="https://..." /></div>
+        <div style="display:flex;align-items:end;"><button type="button" class="btn blue" id="addCmtBtn">+ Add Comment</button></div>
+      </div>
+      <span id="cmtMsg" class="msg"></span>
+    </div>
+
+    <!-- 3. Videos List & Comments -->
+    <div class="panel">
+      <h3>3. All Videos (<span id="vCount">0</span>)</h3>
+      <div id="videoList"></div>
+    </div>
+
+    <!-- 4. 2 Hidden Direct Links + 9 Adsterra Exact-Size Banner Slots -->
+    <div class="panel">
+      <h3 style="margin-bottom:10px;">4. Adsterra Settings (2 Hidden Direct Links + 9 Exact-Size Ads)</h3>
+      <p style="font-size:.82rem;color:var(--muted);margin-bottom:12px;">
+        Direct Link #1 এবং #2 কোনো বাটন হিসেবে দেখাবে না — ভিজিটর ভিডিও প্লেয়ার বা সাবস্ক্রাইব/ভিডিও লিস্টে ক্লিক করলে ব্যাকগ্রাউন্ডে নতুন ট্যাবে ওপেন হবে।
+      </p>
+      <div class="grid3">
+        <div class="ad-card"><h4>Site Title</h4><input id="siteTitle" value="YouTube" /></div>
+        <div class="ad-card"><h4>Hidden Direct Link #1 <span class="badge link">URL</span></h4><input id="direct1" type="url" placeholder="https://..." /></div>
+        <div class="ad-card"><h4>Hidden Direct Link #2 <span class="badge link">URL</span></h4><input id="direct2" type="url" placeholder="https://..." /></div>
+      </div>
+      <div class="grid3" style="margin-top:12px;">
+        <div class="ad-card"><h4>Popunder <span class="badge top">TOP</span></h4><textarea id="popunder"></textarea></div>
+        <div class="ad-card"><h4>Social Bar <span class="badge top">TOP</span></h4><textarea id="socialBar"></textarea></div>
+        <div class="ad-card"><h4>Native Banner <span class="badge">NATIVE</span></h4><textarea id="nativeBanner"></textarea></div>
+        <div class="ad-card"><h4>Banner 728x90 <span class="badge">TOP</span></h4><textarea id="banner728x90"></textarea></div>
+        <div class="ad-card"><h4>Banner 468x60 <span class="badge">MID</span></h4><textarea id="banner468x60"></textarea></div>
+        <div class="ad-card"><h4>Banner 320x50 <span class="badge">BOTTOM</span></h4><textarea id="banner320x50"></textarea></div>
+        <div class="ad-card"><h4>Banner 300x250 <span class="badge">SIDEBAR TOP</span></h4><textarea id="banner300x250"></textarea></div>
+        <div class="ad-card"><h4>Banner 160x600 <span class="badge">LEFT</span></h4><textarea id="banner160x600"></textarea></div>
+        <div class="ad-card"><h4>Banner 160x300 <span class="badge">RIGHT</span></h4><textarea id="banner160x300"></textarea></div>
+      </div>
+      <div style="margin-top:12px;">
+        <button type="button" class="btn ok" id="saveAdsBtn">Apply Ads &amp; Direct Links</button>
+        <span id="adsMsg" class="msg"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const AD_KEYS = ["popunder","socialBar","nativeBanner","banner728x90","banner468x60","banner320x50","banner300x250","banner160x600","banner160x300"];
+    let state = { siteTitle:"YouTube", categories:["All","Trending","Viral","Music","Comedy","Gaming","Shorts","Stories"], directLinks:{direct1:"",direct2:""}, ads:{}, videos:[] };
+    let browsedUrl = "", browsedIsVid = false;
+
+    function syncUI() {
+      document.getElementById("siteTitle").value = state.siteTitle || "YouTube";
+      document.getElementById("direct1").value = state.directLinks?.direct1 || "";
+      document.getElementById("direct2").value = state.directLinks?.direct2 || "";
+      AD_KEYS.forEach(k => { const el=document.getElementById(k); if(el) el.value = state.ads?.[k] || ""; });
+
+      const vSel = document.getElementById("cmtVidSelect");
+      vSel.innerHTML = (state.videos||[]).map((v,i)=>`<option value="${i}">${v.title}</option>`).join("") || `<option value="">No videos</option>`;
+      renderVideos();
+    }
+
+    function renderVideos() {
+      const list = state.videos || [];
+      document.getElementById("vCount").textContent = list.length;
+      document.getElementById("videoList").innerHTML = list.map((v, i) => {
+        const cmts = Array.isArray(v.comments) ? v.comments : [];
+        return `<div class="post-row">
+          <div class="post-head">
+            <div><b>${v.title}</b> <span style="color:#666;font-size:.8rem;">(${v.category||"General"} &bull; ${v.views||0} views)</span></div>
+            <button type="button" class="btn red" data-del="${i}">Delete</button>
+          </div>
+          <div class="cmt-box">
+            <div style="font-size:.78rem;color:#666;margin-bottom:4px;">Comments (${cmts.length}):</div>
+            ${cmts.map((c,ci)=>`<div class="cmt-line"><span><b>${c.author}:</b> ${c.text} ${c.link?`(${c.link})`:""}</span><button type="button" class="btn red" style="padding:2px 7px;font-size:.7rem;" data-delc="${i}:${ci}">x</button></div>`).join("") || `<span style="font-size:.78rem;color:#999;">No comments</span>`}
+          </div>
+        </div>`;
+      }).join("");
+      document.querySelectorAll("[data-del]").forEach(b=>{ b.onclick=()=>{ state.videos.splice(Number(b.dataset.del),1); syncUI(); }; });
+      document.querySelectorAll("[data-delc]").forEach(b=>{ b.onclick=()=>{ const [vi,ci]=b.dataset.delc.split(":").map(Number); state.videos[vi].comments.splice(ci,1); renderVideos(); }; });
+    }
+
+    document.getElementById("mediaBrowser").addEventListener("change", (e)=>{
+      const f = e.target.files[0]; if(!f) return;
+      browsedIsVid = f.type.startsWith("video/");
+      const r = new FileReader();
+      r.onload=()=>{ browsedUrl=r.result; document.getElementById("previewBox").innerHTML = browsedIsVid?`<video src="${browsedUrl}" controls muted></video>`:`<img src="${browsedUrl}" />`; };
+      r.readAsDataURL(f);
+    });
+
+    document.getElementById("addVideoBtn").onclick = ()=>{
+      const title = document.getElementById("vTitle").value.trim(); if(!title) return;
+      const thumb = browsedUrl || document.getElementById("vThumb").value.trim();
+      const url = document.getElementById("vUrl").value.trim() || (browsedIsVid ? browsedUrl : "");
+      state.videos.unshift({
+        id: Date.now(), title, channel: document.getElementById("vChannel").value.trim()||"Channel",
+        subscribers: "50K subscribers", category: document.getElementById("vCat").value.trim()||"Trending",
+        duration: document.getElementById("vDur").value.trim(), views: document.getElementById("vViews").value.trim()||"0",
+        publishTime: document.getElementById("vTime").value.trim()||"Just now", likes: 0,
+        description: document.getElementById("vDesc").value.trim(), thumbnail: thumb, url: url||thumb, comments: []
+      });
+      document.getElementById("vTitle").value=""; document.getElementById("vThumb").value=""; document.getElementById("vUrl").value="";
+      document.getElementById("vDesc").value=""; document.getElementById("mediaBrowser").value=""; document.getElementById("previewBox").innerHTML="";
+      browsedUrl=""; browsedIsVid=false; document.getElementById("vidMsg").textContent="Added!"; syncUI();
+    };
+
+    document.getElementById("addCmtBtn").onclick = ()=>{
+      const idx = Number(document.getElementById("cmtVidSelect").value);
+      const v = state.videos[idx]; if(!v) return;
+      const text = document.getElementById("cmtText").value.trim(); if(!text) return;
+      if(!Array.isArray(v.comments)) v.comments = [];
+      v.comments.unshift({ author: document.getElementById("cmtAuthor").value.trim()||"Admin", time:"Just now", text, link: document.getElementById("cmtLink").value.trim(), likes:0 });
+      document.getElementById("cmtText").value=""; document.getElementById("cmtLink").value="";
+      document.getElementById("cmtMsg").textContent="Comment added!"; renderVideos();
+    };
+
+    document.getElementById("saveAdsBtn").onclick = ()=>{
+      state.siteTitle = document.getElementById("siteTitle").value.trim() || "YouTube";
+      state.directLinks = { direct1: document.getElementById("direct1").value.trim(), direct2: document.getElementById("direct2").value.trim() };
+      state.ads = {}; AD_KEYS.forEach(k=>{ state.ads[k] = document.getElementById(k).value; });
+      document.getElementById("adsMsg").textContent = "Applied! Now click Download data.json.";
+    };
+
+    document.getElementById("downloadBtn").onclick = ()=>{
+      const blob = new Blob([JSON.stringify(state,null,2)], {type:"application/json"});
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "data.json"; a.click();
+    };
+
+    document.getElementById("importFile").addEventListener("change",(e)=>{
+      const f = e.target.files[0]; if(!f) return;
+      const r = new FileReader(); r.onload=()=>{ try{ state=JSON.parse(r.result); syncUI(); alert("Imported data.json"); }catch{ alert("Invalid JSON"); } }; r.readAsText(f);
+    });
+
+    (async()=>{ try{ const res=await fetch("./data.json?t="+Date.now()); state=await res.json(); }catch{} syncUI(); })();
+  </script>
+</body>
+</html>

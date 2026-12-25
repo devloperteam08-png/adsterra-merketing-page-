@@ -1,0 +1,105 @@
+{
+  "siteTitle": "YouTube",
+  "categories": [
+    "All",
+    "Trending",
+    "Viral",
+    "Music",
+    "Comedy",
+    "Gaming",
+    "Shorts",
+    "Stories"
+  ],
+  "directLinks": {
+    "direct1": "",
+    "direct2": ""
+  },
+  "ads": {
+    "popunder": "",
+    "socialBar": "",
+    "nativeBanner": "",
+    "banner728x90": "",
+    "banner468x60": "",
+    "banner320x50": "",
+    "banner300x250": "",
+    "banner160x600": "",
+    "banner160x300": ""
+  },
+  "videos": [
+    {
+      "id": 1,
+      "title": "Sample Viral Video \u2014 Replace or Edit in Admin Panel",
+      "channel": "Viral Studio",
+      "subscribers": "120K subscribers",
+      "category": "Trending",
+      "duration": "08:24",
+      "views": "15K",
+      "publishTime": "2 hours ago",
+      "likes": 1240,
+      "description": "This is a sample YouTube-style video description. You can edit this video, change its thumbnail, upload a new video/photo, or add comments with links directly from the Admin Panel.",
+      "thumbnail": "https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=900&auto=format&fit=crop",
+      "url": "",
+      "comments": [
+        {
+          "author": "Rahim Ahmed",
+          "time": "1 hour ago",
+          "text": "\u0996\u09c1\u09ac \u09b8\u09c1\u09a8\u09cd\u09a6\u09b0 \u09ad\u09bf\u09a1\u09bf\u0993! Full link \u09a8\u09bf\u099a\u09c7 \u09a6\u09c7\u0993\u09df\u09be \u0986\u099b\u09c7:",
+          "link": "https://example.com",
+          "likes": 24
+        },
+        {
+          "author": "Sadia Islam",
+          "time": "45 minutes ago",
+          "text": "\u09a6\u09be\u09b0\u09c1\u09a3 \u09b9\u09df\u09c7\u099b\u09c7, \u09aa\u09b0\u09c7\u09b0 \u09aa\u09b0\u09cd\u09ac \u0995\u09ac\u09c7 \u0986\u09b8\u09ac\u09c7?",
+          "link": "",
+          "likes": 8
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Trending Comedy Short Clip 2026 | Must Watch",
+      "channel": "Bangla Fun",
+      "subscribers": "85K subscribers",
+      "category": "Comedy",
+      "duration": "03:15",
+      "views": "42K",
+      "publishTime": "5 hours ago",
+      "likes": 3100,
+      "description": "Funniest trending clip. Click to watch!",
+      "thumbnail": "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=900&auto=format&fit=crop",
+      "url": "",
+      "comments": []
+    },
+    {
+      "id": 3,
+      "title": "New Viral Story Video \u2014 Full Episode HD",
+      "channel": "Story Time BD",
+      "subscribers": "210K subscribers",
+      "category": "Stories",
+      "duration": "12:40",
+      "views": "98K",
+      "publishTime": "1 day ago",
+      "likes": 5400,
+      "description": "Full HD story episode.",
+      "thumbnail": "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=900&auto=format&fit=crop",
+      "url": "",
+      "comments": []
+    },
+    {
+      "id": 4,
+      "title": "Top Music Hits Nonstop Mix",
+      "channel": "Music Hub",
+      "subscribers": "500K subscribers",
+      "category": "Music",
+      "duration": "18:05",
+      "views": "210K",
+      "publishTime": "2 days ago",
+      "likes": 14200,
+      "description": "Best nonstop music mix.",
+      "thumbnail": "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=900&auto=format&fit=crop",
+      "url": "",
+      "comments": []
+    }
+  ]
+}

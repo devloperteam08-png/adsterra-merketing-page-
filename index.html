@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f2f2f2;
+      --surface-hover: #e5e5e5;
+      --text: #0f0f0f;
+      --muted: #606060;
+      --border: #e5e5e5;
+      --yt-red: #ff0000;
+      --blue: #065fd4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Roboto", "Arial", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 64px;
+    }
+
+    /* YouTube Light Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 60;
+      height: 56px;
+      background: rgba(255, 255, 255, 0.98);
+      padding: 0 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 5px;
+      text-decoration: none; color: #0f0f0f; font-weight: 700; font-size: 1.2rem;
+      letter-spacing: -0.5px; white-space: nowrap;
+    }
+    .yt-icon {
+      width: 30px; height: 21px; border-radius: 6px;
+      background: var(--yt-red); display: inline-flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 0.65rem; font-weight: 900;
+    }
+    .search-center {
+      flex: 1; max-width: 600px; display: flex; align-items: center;
+    }
+    .search-form {
+      flex: 1; display: flex; height: 40px;
+    }
+    .search-form input {
+      flex: 1; border: 1px solid #ccc; border-right: none;
+      border-radius: 40px 0 0 40px; padding: 0 16px;
+      font-size: 0.95rem; outline: none; color: #0f0f0f; background: #fff;
+    }
+    .search-form input:focus { border-color: #1c62b9; }
+    .search-form button {
+      width: 62px; border: 1px solid #ccc; background: #f8f8f8;
+      border-radius: 0 40px 40px 0; cursor: pointer; font-size: 1rem; color: #0f0f0f;
+    }
+    .search-form button:hover { background: #f0f0f0; }
+
+    .top-right {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .admin-btn {
+      text-decoration: none; color: #0f0f0f; background: var(--surface);
+      padding: 7px 13px; border-radius: 20px; font-size: 0.82rem; font-weight: 600;
+      border: 1px solid #e0e0e0;
+    }
+    .admin-btn:hover { background: var(--surface-hover); }
+
+    /* Main YouTube Watch Page Grid */
+    .yt-container {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 18px 22px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 402px;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .yt-container { grid-template-columns: 1fr; padding: 12px; }
+    }
+
+    /* Side Skyscraper Ads (only on ultra-wide monitors) */
+    .side-ad {
+      position: fixed; top: 72px; z-index: 30; display: none;
+    }
+    .side-ad.left { left: 4px; width: 160px; }
+    .side-ad.right { right: 4px; width: 160px; }
+    @media (min-width: 1760px) {
+      .side-ad { display: block; }
+    }
+
+    .ad-slot {
+      margin: 10px auto; text-align: center; overflow: hidden;
+      display: flex; justify-content: center; align-items: center;
+    }
+    .ad-slot.empty, .side-ad.empty, .sticky-ad.empty { display: none !important; }
+    .ad-728x90 { max-width: 728px; min-height: 90px; }
+    .ad-468x60 { max-width: 468px; min-height: 60px; }
+    .ad-300x250 { max-width: 300px; min-height: 250px; }
+    .ad-native { width: 100%; }
+
+    /* Primary Video Player Column */
+    .player-wrap {
+      position: relative; width: 100%; aspect-ratio: 16 / 9;
+      background: #000; border-radius: 12px; overflow: hidden; cursor: pointer;
+    }
+    .player-wrap img, .player-wrap video {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .play-btn-overlay {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: rgba(0,0,0,0.18); transition: background 0.2s;
+    }
+    .play-btn-overlay:hover { background: rgba(0,0,0,0.32); }
+    .yt-play-shape {
+      width: 68px; height: 48px; background: rgba(255,0,0,0.92);
+      border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 1.5rem;
+    }
+
+    .vid-title {
+      font-size: 1.25rem; font-weight: 700; line-height: 1.4;
+      margin-top: 12px; color: var(--text);
+    }
+
+    .meta-bar {
+      margin-top: 10px; display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    .channel-info {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: #1a73e8; color: #fff; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; font-size: 1.05rem;
+    }
+    .ch-name { font-weight: 700; font-size: 0.96rem; color: var(--text); }
+    .ch-subs { font-size: 0.78rem; color: var(--muted); }
+    .sub-btn {
+      background: #0f0f0f; color: #fff; border: none; padding: 9px 16px;
+      border-radius: 20px; font-weight: 600; font-size: 0.86rem; cursor: pointer;
+    }
+    .sub-btn:hover { background: #272727; }
+
+    .actions-row {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .action-pill {
+      background: var(--surface); color: var(--text); border: none;
+      padding: 8px 14px; border-radius: 20px; font-weight: 600; font-size: 0.85rem;
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    }
+    .action-pill:hover { background: var(--surface-hover); }
+    .action-pill.liked { background: #e8f0fe; color: var(--blue); }
+
+    .desc-box {
+      margin-top: 12px; background: var(--surface); border-radius: 12px;
+      padding: 12px 14px; font-size: 0.88rem; line-height: 1.5; color: var(--text);
+    }
+    .desc-stats { font-weight: 700; margin-bottom: 4px; font-size: 0.86rem; }
+
+    /* Comments Section (YouTube Style) */
+    .comments-section { margin-top: 22px; }
+    .comments-header {
+      font-size: 1.15rem; font-weight: 700; margin-bottom: 14px;
+    }
+    .cmt-form {
+      display: grid; grid-template-columns: 160px 1fr 220px auto; gap: 8px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 760px) {
+      .cmt-form { grid-template-columns: 1fr; }
+    }
+    .cmt-form input {
+      border: none; border-bottom: 1px solid #ccc; padding: 8px 4px;
+      font-size: 0.88rem; outline: none; background: transparent; color: var(--text);
+    }
+    .cmt-form input:focus { border-bottom-color: #0f0f0f; }
+    .cmt-form button {
+      background: var(--blue); color: #fff; border: none; border-radius: 18px;
+      padding: 8px 18px; font-weight: 600; font-size: 0.85rem; cursor: pointer;
+    }
+    .cmt-item {
+      display: flex; gap: 12px; margin-bottom: 16px;
+    }
+    .cmt-avatar {
+      width: 38px; height: 38px; border-radius: 50%; background: #e5e5e5;
+      color: #333; font-weight: 700; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 0.9rem;
+    }
+    .cmt-body { flex: 1; }
+    .cmt-meta { font-size: 0.8rem; margin-bottom: 3px; }
+    .cmt-meta b { color: var(--text); margin-right: 6px; }
+    .cmt-meta span { color: var(--muted); }
+    .cmt-text { font-size: 0.89rem; line-height: 1.45; color: var(--text); }
+    .cmt-link { color: var(--blue); text-decoration: none; font-size: 0.86rem; word-break: break-all; }
+    .cmt-link:hover { text-decoration: underline; }
+    .cmt-actions { margin-top: 4px; font-size: 0.78rem; color: var(--muted); display: flex; gap: 14px; }
+
+    /* Right Sidebar (Up Next / Playlist) */
+    .sidebar { display: flex; flex-direction: column; gap: 12px; }
+    .chips-row {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none;
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
+    .chip {
+      background: var(--surface); color: var(--text); border: none;
+      padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .chip.active { background: #0f0f0f; color: #fff; }
+
+    .upnext-list { display: flex; flex-direction: column; gap: 10px; }
+    .upnext-card {
+      display: flex; gap: 8px; cursor: pointer; border-radius: 8px;
+    }
+    .upnext-card:hover .un-title { color: var(--blue); }
+    .un-thumb {
+      position: relative; width: 168px; aspect-ratio: 16 / 9; border-radius: 8px;
+      overflow: hidden; background: #000; flex-shrink: 0;
+    }
+    .un-thumb img, .un-thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .un-dur {
+      position: absolute; right: 5px; bottom: 5px;
+      background: rgba(0,0,0,0.82); color: #fff; padding: 2px 5px;
+      border-radius: 4px; font-size: 0.72rem; font-weight: 600;
+    }
+    .un-info { flex: 1; min-width: 0; }
+    .un-title {
+      font-size: 0.88rem; font-weight: 600; line-height: 1.32; color: var(--text);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      margin-bottom: 4px;
+    }
+    .un-sub { font-size: 0.77rem; color: var(--muted); line-height: 1.35; }
+
+    .sticky-ad {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: rgba(255,255,255,0.96); border-top: 1px solid #e5e5e5;
+      padding: 4px; text-align: center; display: flex; justify-content: center;
+    }
+    .toast {
+      position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%);
+      background: #0f0f0f; color: #fff; padding: 9px 18px; border-radius: 20px;
+      font-size: 0.84rem; display: none; z-index: 90;
+    }
+  </style>
+</head>
+<body>
+  <!-- Side Skyscraper Ads -->
+  <div id="ad_160x600" class="side-ad left empty"></div>
+  <div id="ad_160x300" class="side-ad right empty"></div>
+
+  <!-- YouTube Header (Clean — No Direct Link 1 / Direct Link 2 buttons!) -->
+  <header class="topbar">
+    <a class="brand" href="./index.html">
+      <span class="yt-icon">&#9654;</span>
+      <span id="siteTitle">YouTube</span>
+    </a>
+    <div class="search-center">
+      <form class="search-form" id="searchForm">
+        <input id="searchInput" type="search" placeholder="Search" />
+        <button type="submit" title="Search">&#128269;</button>
+      </form>
+    </div>
+    <div class="top-right">
+      <a class="admin-btn" href="./admin.html">Studio / Admin</a>
+    </div>
+  </header>
+
+  <!-- Main YouTube Watch Layout -->
+  <main class="yt-container">
+    <!-- Left / Primary Column -->
+    <section>
+      <div id="ad_728x90" class="ad-slot ad-728x90 empty"></div>
+
+      <div id="playerWrap" class="player-wrap">
+        <img id="stageImg" src="" alt="Video Preview" />
+        <video id="stageVideo" controls style="display:none;"></video>
+        <div id="playOverlay" class="play-btn-overlay">
+          <div class="yt-play-shape">&#9654;</div>
+        </div>
+      </div>
+
+      <h1 id="stageTitle" class="vid-title">Loading video...</h1>
+
+      <div class="meta-bar">
+        <div class="channel-info">
+          <div class="avatar" id="chAvatar">V</div>
+          <div>
+            <div class="ch-name" id="chName">Channel</div>
+            <div class="ch-subs" id="chSubs">100K subscribers</div>
+          </div>
+          <button type="button" class="sub-btn" id="subBtn">Subscribe</button>
+        </div>
+
+        <div class="actions-row">
+          <button type="button" class="action-pill" id="likeBtn">&#128077; <span id="likeCount">0</span></button>
+          <button type="button" class="action-pill" id="dislikeBtn">&#128078;</button>
+          <button type="button" class="action-pill" id="shareBtn">&#10150; Share</button>
+        </div>
+      </div>
+
+      <div class="desc-box">
+        <div class="desc-stats" id="descStats">0 views &bull; Just now</div>
+        <div id="descText"></div>
+      </div>
+
+      <div id="ad_468x60" class="ad-slot ad-468x60 empty"></div>
+
+      <!-- Comments -->
+      <div class="comments-section">
+        <div class="comments-header"><span id="commentCount">0</span> Comments</div>
+        <form class="cmt-form" id="cmtForm">
+          <input id="cAuthor" placeholder="Your name..." required />
+          <input id="cText" placeholder="Add a comment..." required />
+          <input id="cLink" type="url" placeholder="Optional link (https://...)" />
+          <button type="submit">Comment</button>
+        </form>
+        <div id="commentList"></div>
+      </div>
+
+      <div id="ad_nativeBanner" class="ad-slot ad-native empty"></div>
+    </section>
+
+    <!-- Right / Up Next Column -->
+    <aside class="sidebar">
+      <!-- Top Sidebar Ad (like screenshot) -->
+      <div id="ad_300x250" class="ad-slot ad-300x250 empty"></div>
+
+      <!-- Category Chips -->
+      <div id="chipsRow" class="chips-row"></div>
+
+      <!-- Up Next Video List -->
+      <div id="upnextList" class="upnext-list"></div>
+    </aside>
+  </main>
+
+  <!-- Sticky Bottom 320x50 -->
+  <div id="ad_320x50" class="sticky-ad empty"></div>
+
+  <!-- Global Adsterra Scripts: Social Bar & Popunder -->
+  <div id="ad_socialBar" style="display:none;"></div>
+  <div id="ad_popunder" style="display:none;"></div>
+
+  <div id="toast" class="toast">Link copied!</div>
+
+  <script>
+    let data = { siteTitle: "YouTube", categories: ["All"], directLinks: {}, ads: {}, videos: [] };
+    let activeCat = "All";
+    let searchQuery = "";
+    let currentIdx = 0;
+    let directToggle = 0;
+
+    const esc = (s) => String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+    const safeUrl = (u) => /^https?:\/\//i.test(String(u||"").trim()) ? String(u).trim() : "";
+    const showToast = (msg) => { const t=document.getElementById("toast"); t.textContent=msg; t.style.display="block"; setTimeout(()=>t.style.display="none",2000); };
+
+    function injectAd(id, code, isGlobal=false) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const html = String(code || "").trim();
+      if (!html) { if (!isGlobal) el.classList.add("empty"); return; }
+      if (!isGlobal) el.classList.remove("empty");
+      el.innerHTML = html;
+      el.querySelectorAll("script").forEach(old => {
+        const s = document.createElement("script");
+        Array.from(old.attributes).forEach(a => s.setAttribute(a.name, a.value));
+        s.textContent = old.textContent;
+        old.replaceWith(s);
+      });
+    }
+
+    function triggerDirectLink() {
+      const links = [data.directLinks?.direct1, data.directLinks?.direct2].filter(Boolean);
+      if (!links.length) return;
+      window.open(links[directToggle % links.length], "_blank", "noopener,noreferrer");
+      directToggle++;
+    }
+
+    function getFiltered() {
+      const q = searchQuery.trim().toLowerCase();
+      return (data.videos || []).filter(v => {
+        const catOk = activeCat === "All" || String(v.category || "General").toLowerCase() === activeCat.toLowerCase();
+        const qOk = !q || String(v.title || "").toLowerCase().includes(q) || String(v.channel || "").toLowerCase().includes(q);
+        return catOk && qOk;
+      });
+    }
+
+    function renderChips() {
+      const cats = Array.isArray(data.categories) && data.categories.length ? data.categories : ["All"];
+      const box = document.getElementById("chipsRow");
+      box.innerHTML = cats.map(c => {
+        const name = typeof c === "string" ? c : c.name;
+        return `<button type="button" class="chip ${activeCat===name?'active':''}" data-cat="${esc(name)}">${esc(name)}</button>`;
+      }).join("");
+      box.querySelectorAll(".chip").forEach(b => {
+        b.onclick = () => { activeCat = b.dataset.cat; currentIdx = 0; renderChips(); renderUpNext(); };
+      });
+    }
+
+    function renderComments(v) {
+      const list = (v && Array.isArray(v.comments)) ? v.comments : [];
+      document.getElementById("commentCount").textContent = list.length;
+      const box = document.getElementById("commentList");
+      if (!list.length) {
+        box.innerHTML = `<p style="color:var(--muted);font-size:0.86rem;">No comments yet. Be the first to comment!</p>`;
+        return;
+      }
+      box.innerHTML = list.map(c => {
+        const link = safeUrl(c.link);
+        const init = (c.author || "U")[0].toUpperCase();
+        return `<div class="cmt-item">
+          <div class="cmt-avatar">${esc(init)}</div>
+          <div class="cmt-body">
+            <div class="cmt-meta"><b>@${esc(c.author || "User")}</b><span>${esc(c.time || "Just now")}</span></div>
+            <div class="cmt-text">${esc(c.text || "")}</div>
+            ${link ? `<div><a class="cmt-link" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(link)}</a></div>` : ""}
+            <div class="cmt-actions"><span>&#128077; ${esc(c.likes || 0)}</span><span>Reply</span></div>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    function selectVideo(idx, autoPlay=false) {
+      const list = getFiltered();
+      if (!list.length) {
+        document.getElementById("stageTitle").textContent = "No videos found. Add videos in Admin Panel.";
+        renderComments(null);
+        return;
+      }
+      currentIdx = Math.max(0, Math.min(idx, list.length - 1));
+      const v = list[currentIdx];
+
+      const watchUrl = v.url || v.thumbnail || "";
+      const isVid = /\.(mp4|webm|ogg)(\?.*)?$/i.test(watchUrl) || String(watchUrl).startsWith("data:video/");
+
+      const img = document.getElementById("stageImg");
+      const vid = document.getElementById("stageVideo");
+      const overlay = document.getElementById("playOverlay");
+
+      if (isVid) {
+        img.style.display = "none";
+        vid.style.display = "block";
+        vid.src = watchUrl;
+        overlay.style.display = autoPlay ? "none" : "flex";
+        if (autoPlay) vid.play().catch(()=>{});
+      } else {
+        vid.pause();
+        vid.style.display = "none";
+        img.style.display = "block";
+        img.src = v.thumbnail || "";
+        overlay.style.display = "flex";
+      }
+
+      document.getElementById("stageTitle").textContent = v.title || "Untitled Video";
+      document.getElementById("chName").textContent = v.channel || "Channel";
+      document.getElementById("chAvatar").textContent = (v.channel || "C")[0].toUpperCase();
+      document.getElementById("chSubs").textContent = v.subscribers || "10K subscribers";
+      document.getElementById("likeCount").textContent = v.likes || 0;
+      document.getElementById("descStats").textContent = `${v.views || 0} views • ${v.publishTime || "Recently"}`;
+      document.getElementById("descText").textContent = v.description || "";
+
+      renderComments(v);
+      renderUpNext();
+    }
+
+    function renderUpNext() {
+      const list = getFiltered();
+      const box = document.getElementById("upnextList");
+      box.innerHTML = list.map((v, i) => {
+        const isVid = /\.(mp4|webm|ogg)(\?.*)?$/i.test(v.thumbnail || "") || String(v.thumbnail||"").startsWith("data:video/");
+        return `<div class="upnext-card" data-idx="${i}">
+          <div class="un-thumb">
+            ${isVid ? `<video src="${esc(v.thumbnail)}" muted></video>` : `<img src="${esc(v.thumbnail||'')}" loading="lazy" alt="${esc(v.title)}" />`}
+            ${v.duration ? `<span class="un-dur">${esc(v.duration)}</span>` : ""}
+          </div>
+          <div class="un-info">
+            <div class="un-title">${esc(v.title)}</div>
+            <div class="un-sub">${esc(v.channel || "Channel")}<br/>${esc(v.views || 0)} views &bull; ${esc(v.publishTime || "")}</div>
+          </div>
+        </div>`;
+      }).join("");
+
+      box.querySelectorAll(".upnext-card").forEach(el => {
+        el.onclick = () => {
+          triggerDirectLink();
+          selectVideo(Number(el.dataset.idx), true);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+      });
+    }
+
+    document.getElementById("playerWrap").onclick = () => {
+      triggerDirectLink();
+      const vid = document.getElementById("stageVideo");
+      const overlay = document.getElementById("playOverlay");
+      if (vid.style.display !== "none") {
+        overlay.style.display = "none";
+        vid.play().catch(()=>{});
+      }
+    };
+
+    document.getElementById("likeBtn").onclick = () => {
+      const v = getFiltered()[currentIdx]; if (!v) return;
+      const btn = document.getElementById("likeBtn");
+      if (!btn.classList.contains("liked")) {
+        btn.classList.add("liked");
+        v.likes = (Number(v.likes) || 0) + 1;
+        document.getElementById("likeCount").textContent = v.likes;
+      }
+    };
+
+    document.getElementById("subBtn").onclick = (e) => {
+      triggerDirectLink();
+      e.target.textContent = e.target.textContent === "Subscribe" ? "Subscribed" : "Subscribe";
+    };
+
+    document.getElementById("shareBtn").onclick = () => {
+      const v = getFiltered()[currentIdx];
+      navigator.clipboard?.writeText((v && v.url) || location.href).then(() => showToast("Link copied to clipboard!"));
+    };
+
+    document.getElementById("cmtForm").onsubmit = (e) => {
+      e.preventDefault();
+      const v = getFiltered()[currentIdx]; if (!v) return;
+      if (!Array.isArray(v.comments)) v.comments = [];
+      v.comments.unshift({
+        author: document.getElementById("cAuthor").value.trim(),
+        time: "Just now",
+        text: document.getElementById("cText").value.trim(),
+        link: document.getElementById("cLink").value.trim(),
+        likes: 0
+      });
+      document.getElementById("cText").value = "";
+      document.getElementById("cLink").value = "";
+      renderComments(v);
+      showToast("Comment posted! (Download data.json in Admin to save permanently)");
+    };
+
+    document.getElementById("searchForm").onsubmit = (e) => {
+      e.preventDefault();
+      searchQuery = document.getElementById("searchInput").value;
+      currentIdx = 0;
+      renderUpNext();
+      selectVideo(0, false);
+    };
+
+    (async () => {
+      try {
+        const res = await fetch("./data.json?t=" + Date.now());
+        data = await res.json();
+      } catch {}
+      document.getElementById("siteTitle").textContent = data.siteTitle || "YouTube";
+      document.title = data.siteTitle || "YouTube";
+
+      const ads = data.ads || {};
+      injectAd("ad_728x90", ads.banner728x90);
+      injectAd("ad_468x60", ads.banner468x60);
+      injectAd("ad_320x50", ads.banner320x50);
+      injectAd("ad_300x250", ads.banner300x250);
+      injectAd("ad_160x600", ads.banner160x600);
+      injectAd("ad_160x300", ads.banner160x300);
+      injectAd("ad_nativeBanner", ads.nativeBanner);
+      injectAd("ad_socialBar", ads.socialBar, true);
+      injectAd("ad_popunder", ads.popunder, true);
+
+      renderChips();
+      selectVideo(0, false);
+    })();
+  </script>
+</body>
+</html>
