@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel (data.json)</title>
+  <style>
+    :root { --bg:#0f172a; --side:#0b1220; --card:#1e293b; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#3b82f6; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+    #loginOverlay { position:fixed; inset:0; background:var(--bg); z-index:999; display:flex; align-items:center; justify-content:center; padding:16px; }
+    .login-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; width:100%; max-width:340px; text-align:center; }
+    #adminApp { display:none; min-height:100vh; }
+    .layout { display:flex; min-height:100vh; }
+    aside { width:240px; background:var(--side); border-right:1px solid var(--border); padding:18px 12px; display:flex; flex-direction:column; gap:6px; position:sticky; top:0; height:100vh; }
+    aside h2 { font-size:1.05rem; padding:6px 10px 14px; border-bottom:1px solid var(--border); margin-bottom:6px; }
+    .nav-btn { width:100%; text-align:left; background:transparent; color:var(--muted); border:1px solid transparent; padding:10px 12px; border-radius:8px; cursor:pointer; font-size:.9rem; font-weight:500; }
+    .nav-btn:hover { background:#1e293b; color:var(--text); }
+    .nav-btn.active { background:#1d4ed8; color:#fff; }
+    .main-area { flex:1; padding:20px; overflow-x:auto; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px; }
+    .notice { background:#172554; border:1px solid #1d4ed8; color:#bfdbfe; padding:10px 12px; border-radius:8px; font-size:.82rem; margin-bottom:14px; }
+    .tab-sec { display:none; }
+    .tab-sec.active { display:block; }
+    .panel { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:16px; }
+    .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(185px,1fr)); gap:10px; margin-bottom:10px; }
+    label { display:block; font-size:.78rem; color:var(--muted); margin-bottom:4px; }
+    input,textarea,select { width:100%; padding:8px; border-radius:8px; border:1px solid var(--border); background:#0f172a; color:var(--text); font-size:.88rem; }
+    textarea { min-height:66px; font-family:monospace; }
+    .btn { padding:8px 14px; border:none; border-radius:8px; background:var(--accent); color:#fff; font-weight:600; cursor:pointer; font-size:.84rem; display:inline-block; }
+    .btn.ok { background:#22c55e; color:#052e16; } .btn.sec { background:#475569; } .btn.del { background:#ef4444; }
+    .cat-checks { display:flex; flex-wrap:wrap; gap:10px; margin:8px 0; }
+    .cat-checks label { display:inline-flex; gap:5px; align-items:center; color:var(--text); margin:0; cursor:pointer; }
+    .cat-checks input { width:auto; }
+    .hint { font-size:.78rem; color:var(--muted); }
+    .post-list { display:flex; flex-direction:column; gap:10px; }
+    .post-item { background:#0f172a; border:1px solid var(--border); border-radius:10px; padding:10px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+    .post-item img,.post-item video { width:110px; aspect-ratio:16/9; object-fit:cover; border-radius:6px; background:#020617; }
+    .post-info { flex:1; min-width:200px; }
+    @media (max-width:960px) { .layout { flex-direction:column; } aside { width:100%; height:auto; position:static; flex-direction:row; flex-wrap:wrap; } }
+  </style>
+</head>
+<body>
+  <div id="loginOverlay">
+    <div class="login-card">
+      <h2 style="margin-bottom:8px;">Admin Login</h2>
+      <p class="hint" style="margin-bottom:14px;">Default password: <b>admin</b></p>
+      <input id="adminPassInput" type="password" placeholder="Password" style="margin-bottom:10px;" />
+      <button type="button" class="btn ok" id="loginBtn" style="width:100%;">Unlock Admin Panel</button>
+      <p id="loginError" style="color:#f87171;font-size:.82rem;margin-top:8px;"></p>
+    </div>
+  </div>
+
+  <div id="adminApp">
+    <div class="layout">
+      <aside>
+        <h2>Admin (data.json)</h2>
+        <button type="button" class="nav-btn active" data-tab="tab-upload">&#128228; Upload Post</button>
+        <button type="button" class="nav-btn" data-tab="tab-posts">&#128196; Post Management</button>
+        <button type="button" class="nav-btn" data-tab="tab-cats">&#127991; Categories</button>
+        <button type="button" class="nav-btn" data-tab="tab-ads">&#128226; Ad Center</button>
+        <div style="margin-top:auto;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px;">
+          <button type="button" class="btn ok" id="downloadJsonBtn">Download data.json</button>
+          <label class="btn sec" style="text-align:center;cursor:pointer;margin:0;">Import data.json<input type="file" id="importJsonFile" accept="application/json,.json" style="display:none;" /></label>
+          <a href="./index.html" target="_blank" class="btn sec" style="text-align:center;text-decoration:none;">Open Site &rarr;</a>
+          <button type="button" class="btn del" id="logoutBtn">Logout</button>
+        </div>
+      </aside>
+
+      <div class="main-area">
+        <div class="topbar">
+          <h1 style="font-size:1.25rem;" id="pageHeading">Upload Post</h1>
+          <span class="hint" id="statsSummary">Posts: 0 &bull; Categories: 0</span>
+        </div>
+        <div class="notice">
+          GitHub Pages Mode (No DB, No Firebase): Edit here, click <b>Download data.json</b>, then upload/replace <b>data.json</b> in your GitHub repo root.
+        </div>
+
+        <section id="tab-upload" class="tab-sec active">
+          <div class="panel">
+            <h3 style="margin-bottom:12px;">Add Video / Ad Post</h3>
+            <div class="row">
+              <div><label>Title</label><input id="singleTitle" placeholder="Post Title" /></div>
+              <div><label>Duration (MM:SS)</label><input id="singleDuration" placeholder="01:30" maxlength="5" /></div>
+              <div><label>Views</label><input id="singleViews" type="number" value="0" /></div>
+              <div><label>Likes</label><input id="singleLikes" type="number" value="0" /></div>
+            </div>
+            <div class="row">
+              <div><label>Thumbnail / Photo / Video URL</label><input id="singleThumb" placeholder="https://..." /></div>
+              <div><label>Watch / Direct Link URL</label><input id="singleCustomLink" placeholder="https://..." /></div>
+            </div>
+            <label>Categories</label>
+            <div id="singleCatChecks" class="cat-checks"></div>
+            <div style="display:flex;gap:8px;align-items:center;margin-top:10px;">
+              <button type="button" class="btn ok" id="saveSingleBtn">Add Post</button>
+              <span id="singleStatus" class="hint"></span>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-posts" class="tab-sec">
+          <div class="panel">
+            <h3 style="margin-bottom:12px;">All Posts</h3>
+            <div id="fullPostList" class="post-list"></div>
+          </div>
+        </section>
+
+        <section id="tab-cats" class="tab-sec">
+          <div class="panel">
+            <h3 style="margin-bottom:10px;">Categories</h3>
+            <div class="row" style="grid-template-columns:2fr 90px auto;align-items:end;">
+              <div><label>Name</label><input id="newCat" placeholder="Trending" /></div>
+              <div><label>Color</label><input id="newCatColor" type="color" value="#3b82f6" /></div>
+              <button type="button" class="btn ok" id="addCatBtn">+ Add</button>
+            </div>
+            <div id="catManager" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;"></div>
+          </div>
+        </section>
+
+        <section id="tab-ads" class="tab-sec">
+          <div class="panel">
+            <h3 style="margin-bottom:10px;">Ads &amp; Smartlinks</h3>
+            <div class="row">
+              <div><label>Site Title</label><input id="siteTitleInput" /></div>
+              <div><label>Smartlink URL</label><input id="adSmartlink" /></div>
+              <div><label>Extra Smartlink URL</label><input id="extraSmartlink" /></div>
+            </div>
+            <div class="row">
+              <div><label>Popunder</label><textarea id="adPopunder"></textarea></div>
+              <div><label>Social Bar</label><textarea id="adSocialBar"></textarea></div>
+              <div><label>Native Banner</label><textarea id="adNative"></textarea></div>
+              <div><label>Banner 468x60</label><textarea id="adBanner468"></textarea></div>
+            </div>
+            <button type="button" class="btn ok" id="saveAdsBtn">Apply Ads Settings</button>
+            <span id="adsStatus" class="hint"></span>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PASSWORD = "admin";
+    const loginOverlay = document.getElementById("loginOverlay");
+    const adminApp = document.getElementById("adminApp");
+    const passInput = document.getElementById("adminPassInput");
+    function unlock() { loginOverlay.style.display = "none"; adminApp.style.display = "block"; }
+    if (sessionStorage.getItem("admin_json_unlocked") === "1") unlock();
+    function tryLogin() {
+      if (passInput.value === ADMIN_PASSWORD) { sessionStorage.setItem("admin_json_unlocked", "1"); unlock(); }
+      else { document.getElementById("loginError").textContent = "Wrong password! Default: admin"; }
+    }
+    document.getElementById("loginBtn").onclick = tryLogin;
+    passInput.addEventListener("keydown", e => { if (e.key === "Enter") tryLogin(); });
+    document.getElementById("logoutBtn").onclick = () => { sessionStorage.removeItem("admin_json_unlocked"); location.reload(); };
+
+    const headings = { "tab-upload":"Upload Post", "tab-posts":"Post Management", "tab-cats":"Categories", "tab-ads":"Ad Center" };
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-sec").forEach(s => s.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+        document.getElementById("pageHeading").textContent = headings[btn.dataset.tab];
+      };
+    });
+
+    const esc = (s) => String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+    let state = { siteTitle:"Viral Videos", siteSubtitle:"", categories:[], ads:{}, smartlink:{extraUrl:""}, rotatingAd:{enabled:false,visibleSeconds:10,hiddenSeconds:5,label:"",code:""}, videos:[] };
+
+    function syncFormFromState() {
+      document.getElementById("siteTitleInput").value = state.siteTitle || "Viral Videos";
+      const ads = state.ads || {};
+      document.getElementById("adPopunder").value = ads.popunder || "";
+      document.getElementById("adSocialBar").value = ads.socialBar || "";
+      document.getElementById("adNative").value = ads.nativeBanner || "";
+      document.getElementById("adBanner468").value = ads.banner468 || "";
+      document.getElementById("adSmartlink").value = ads.smartlink || "";
+      document.getElementById("extraSmartlink").value = (state.smartlink && state.smartlink.extraUrl) || "";
+      renderCats();
+      renderPosts();
+    }
+
+    function renderCats() {
+      const mgr = document.getElementById("catManager");
+      mgr.innerHTML = state.categories.map((c, i) =>
+        `<span style="display:inline-flex;align-items:center;gap:6px;background:#0f172a;border:1px solid #334155;padding:5px 10px;border-radius:999px;font-size:.82rem;">
+          <i style="width:10px;height:10px;border-radius:50%;background:${c.color||'#3b82f6'};display:inline-block;"></i>${esc(c.name)}
+          <button type="button" class="btn del" style="padding:1px 6px;font-size:.72rem;" data-del-cat="${i}">x</button>
+        </span>`
+      ).join("");
+      mgr.querySelectorAll("[data-del-cat]").forEach(btn => {
+        btn.onclick = () => { state.categories.splice(Number(btn.dataset.delCat), 1); renderCats(); };
+      });
+      document.getElementById("singleCatChecks").innerHTML = state.categories.map(c =>
+        `<label><input type="checkbox" value="${esc(c.name)}"/>${esc(c.name)}</label>`
+      ).join("");
+      document.getElementById("statsSummary").textContent = `Posts: ${state.videos.length} • Categories: ${state.categories.length}`;
+    }
+
+    function renderPosts() {
+      const el = document.getElementById("fullPostList");
+      if (!state.videos.length) { el.innerHTML = '<p class="hint">No posts yet.</p>'; return; }
+      el.innerHTML = state.videos.map((p, idx) =>
+        `<div class="post-item">
+          <div class="post-info">
+            <div style="font-weight:600;">${esc(p.title)}</div>
+            <div class="hint">Views: ${esc(p.views||0)} &bull; Likes: ${esc(p.likes||0)} ${p.duration?`&bull; ${esc(p.duration)}`:""}</div>
+          </div>
+          <button type="button" class="btn del" data-del="${idx}">Remove</button>
+        </div>`
+      ).join("");
+      el.querySelectorAll("[data-del]").forEach(btn => {
+        btn.onclick = () => { state.videos.splice(Number(btn.dataset.del), 1); renderPosts(); };
+      });
+      document.getElementById("statsSummary").textContent = `Posts: ${state.videos.length} • Categories: ${state.categories.length}`;
+    }
+
+    document.getElementById("addCatBtn").onclick = () => {
+      const name = document.getElementById("newCat").value.trim();
+      const color = document.getElementById("newCatColor").value;
+      if (!name) return;
+      state.categories.push({ name, color });
+      document.getElementById("newCat").value = "";
+      renderCats();
+    };
+
+    document.getElementById("saveSingleBtn").onclick = () => {
+      const title = document.getElementById("singleTitle").value.trim();
+      if (!title) { document.getElementById("singleStatus").textContent = "Title required."; return; }
+      const catsSel = Array.from(document.querySelectorAll("#singleCatChecks input:checked")).map(x => x.value);
+      const thumb = document.getElementById("singleThumb").value.trim();
+      const link = document.getElementById("singleCustomLink").value.trim();
+      state.videos.unshift({
+        id: Date.now(),
+        title,
+        duration: document.getElementById("singleDuration").value.trim(),
+        views: Number(document.getElementById("singleViews").value) || 0,
+        likes: Number(document.getElementById("singleLikes").value) || 0,
+        thumbnail: thumb,
+        url: link || thumb || "#",
+        customLink: link,
+        categories: catsSel.length ? catsSel : ["General"]
+      });
+      document.getElementById("singleTitle").value = "";
+      document.getElementById("singleThumb").value = "";
+      document.getElementById("singleCustomLink").value = "";
+      document.getElementById("singleStatus").textContent = "Added! Click Download data.json to publish.";
+      renderPosts();
+    };
+
+    document.getElementById("saveAdsBtn").onclick = () => {
+      state.siteTitle = document.getElementById("siteTitleInput").value.trim() || "Viral Videos";
+      state.ads = {
+        popunder: document.getElementById("adPopunder").value,
+        socialBar: document.getElementById("adSocialBar").value,
+        nativeBanner: document.getElementById("adNative").value,
+        banner468: document.getElementById("adBanner468").value,
+        smartlink: document.getElementById("adSmartlink").value.trim()
+      };
+      state.smartlink = { extraUrl: document.getElementById("extraSmartlink").value.trim() };
+      document.getElementById("adsStatus").textContent = " Applied! Click Download data.json to publish.";
+    };
+
+    document.getElementById("downloadJsonBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "data.json";
+      a.click();
+    };
+
+    document.getElementById("importJsonFile").addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try { state = JSON.parse(r.result); syncFormFromState(); alert("Imported data.json!"); }
+        catch { alert("Invalid JSON file."); }
+      };
+      r.readAsText(f);
+    });
+
+    (async () => {
+      try {
+        const res = await fetch("./data.json?t=" + Date.now());
+        state = await res.json();
+      } catch {}
+      syncFormFromState();
+    })();
+  </script>
+</body>
+</html>
