@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — YouTube Watch + 11 Ad Slots</title>
+  <style>
+    :root { --bg:#0f0f0f; --card:#1c1c1c; --border:#333; --text:#f1f1f1; --muted:#aaa; --yt:#ff0033; --ok:#22c55e; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); padding:20px; }
+    .wrap { max-width:1040px; margin:0 auto; }
+    .top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px; }
+    .panel { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:16px; }
+    .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:12px; }
+    .ad-card { background:#121212; border:1px solid var(--border); border-radius:10px; padding:12px; }
+    .ad-card h4 { font-size:.9rem; margin-bottom:4px; display:flex; justify-content:space-between; align-items:center; gap:6px; }
+    .badge { font-size:.7rem; padding:2px 7px; border-radius:999px; background:#1d4ed8; color:#fff; font-weight:700; }
+    .badge.top { background:#16a34a; }
+    .badge.link { background:#ea580c; }
+    .hint { font-size:.76rem; color:var(--muted); margin-bottom:6px; }
+    label { display:block; font-size:.82rem; color:var(--muted); margin-bottom:5px; }
+    input, textarea { width:100%; padding:9px 10px; border-radius:8px; border:1px solid var(--border); background:#0a0a0a; color:#fff; font-size:.86rem; }
+    textarea { min-height:76px; font-family:monospace; }
+    .btn { padding:9px 14px; border:none; border-radius:8px; font-weight:700; cursor:pointer; color:#fff; background:#333; text-decoration:none; display:inline-block; font-size:.85rem; }
+    .btn.ok { background:var(--ok); color:#052e16; }
+    .btn.red { background:var(--yt); }
+    .post-row { display:flex; justify-content:space-between; align-items:center; gap:10px; background:#121212; border:1px solid var(--border); border-radius:8px; padding:10px; margin-top:8px; }
+    .msg { color:#4ade80; font-size:.86rem; margin-left:8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h1>Admin Panel (YouTube Watch + 2 Direct Links + 9 Ads)</h1>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn ok" id="downloadBtn">Download data.json</button>
+        <label class="btn" style="cursor:pointer;margin:0;">Import data.json<input type="file" id="importFile" accept=".json,application/json" style="display:none;" /></label>
+        <a class="btn" href="./index.html" target="_blank">Open Watch Page</a>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom:10px;">1. Site Info &amp; 2 Direct Links</h3>
+      <div class="grid2">
+        <div class="ad-card"><h4>Site Title</h4><input id="siteTitle" placeholder="StreamTube" /></div>
+        <div class="ad-card"><h4>Direct Link #1 <span class="badge link">URL</span></h4><input id="direct1" type="url" placeholder="https://..." /></div>
+        <div class="ad-card"><h4>Direct Link #2 <span class="badge link">URL</span></h4><input id="direct2" type="url" placeholder="https://..." /></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom:10px;">2. Special Formats (Popunder, Social Bar, Native Banner)</h3>
+      <div class="grid2">
+        <div class="ad-card"><h4>Popunder <span class="badge top">TOP</span></h4><textarea id="popunder"></textarea></div>
+        <div class="ad-card"><h4>Social Bar <span class="badge top">TOP</span></h4><textarea id="socialBar"></textarea></div>
+        <div class="ad-card"><h4>Native Banner <span class="badge">NATIVE</span></h4><textarea id="nativeBanner"></textarea></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom:10px;">3. Banner Ads (Exact Size Match — 6 Slots)</h3>
+      <div class="grid2">
+        <div class="ad-card"><h4>Banner 728x90 <span class="badge">TOP</span></h4><textarea id="banner728x90"></textarea></div>
+        <div class="ad-card"><h4>Banner 468x60 <span class="badge">MID</span></h4><textarea id="banner468x60"></textarea></div>
+        <div class="ad-card"><h4>Banner 320x50 <span class="badge">BOTTOM</span></h4><textarea id="banner320x50"></textarea></div>
+        <div class="ad-card"><h4>Banner 300x250 <span class="badge">SIDEBAR</span></h4><textarea id="banner300x250"></textarea></div>
+        <div class="ad-card"><h4>Banner 160x600 <span class="badge">LEFT</span></h4><textarea id="banner160x600"></textarea></div>
+        <div class="ad-card"><h4>Banner 160x300 <span class="badge">RIGHT</span></h4><textarea id="banner160x300"></textarea></div>
+      </div>
+      <div style="margin-top:12px;">
+        <button type="button" class="btn ok" id="saveAdsBtn">Apply Ads &amp; Direct Links</button>
+        <span id="adsMsg" class="msg"></span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom:10px;">4. Add Video or Photo to Playlist</h3>
+      <div class="grid2">
+        <div><label>Title</label><input id="vTitle" placeholder="Video or photo title" /></div>
+        <div><label>Category</label><input id="vCat" value="Trending" /></div>
+        <div><label>Duration (MM:SS)</label><input id="vDur" placeholder="02:30" /></div>
+        <div><label>Thumbnail / Photo URL</label><input id="vThumb" placeholder="https://..." /></div>
+        <div><label>Video (.mp4/.webm) or Watch Link URL</label><input id="vUrl" placeholder="https://..." /></div>
+      </div>
+      <div style="margin-top:12px;">
+        <button type="button" class="btn ok" id="addVideoBtn">Add to Playlist</button>
+        <span id="vidMsg" class="msg"></span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>Playlist Items (<span id="vCount">0</span>)</h3>
+        <button type="button" class="btn red" id="clearAllBtn">Clear All</button>
+      </div>
+      <div id="videoList"></div>
+    </div>
+  </div>
+
+  <script>
+    const AD_KEYS = [
+      "popunder", "socialBar", "nativeBanner",
+      "banner728x90", "banner468x60", "banner320x50",
+      "banner300x250", "banner160x600", "banner160x300"
+    ];
+    let state = {
+      siteTitle: "StreamTube",
+      categories: [
+        {name:"Trending",color:"#3b82f6"},{name:"Viral",color:"#ec4899"},{name:"Music",color:"#8b5cf6"},
+        {name:"Comedy",color:"#f59e0b"},{name:"Gaming",color:"#10b981"},{name:"Sports",color:"#ef4444"},
+        {name:"News",color:"#06b6d4"},{name:"General",color:"#64748b"}
+      ],
+      directLinks: { direct1:"", direct2:"" },
+      ads: {},
+      videos: []
+    };
+
+    function syncUI() {
+      document.getElementById("siteTitle").value = state.siteTitle || "StreamTube";
+      document.getElementById("direct1").value = state.directLinks?.direct1 || "";
+      document.getElementById("direct2").value = state.directLinks?.direct2 || "";
+      AD_KEYS.forEach(k => { const el = document.getElementById(k); if (el) el.value = state.ads?.[k] || ""; });
+      renderVideos();
+    }
+
+    function renderVideos() {
+      const list = state.videos || [];
+      document.getElementById("vCount").textContent = list.length;
+      document.getElementById("videoList").innerHTML = list.map((v, i) => `
+        <div class="post-row">
+          <div><b>${v.title}</b> <span style="color:#aaa;font-size:.8rem;">(${v.category || "General"})</span></div>
+          <button type="button" class="btn red" data-del="${i}">Delete</button>
+        </div>
+      `).join("") || `<p style="color:#aaa;margin-top:8px;">No items yet.</p>`;
+      document.querySelectorAll("[data-del]").forEach(btn => {
+        btn.onclick = () => { state.videos.splice(Number(btn.dataset.del), 1); renderVideos(); };
+      });
+    }
+
+    document.getElementById("saveAdsBtn").onclick = () => {
+      state.siteTitle = document.getElementById("siteTitle").value.trim() || "StreamTube";
+      state.directLinks = {
+        direct1: document.getElementById("direct1").value.trim(),
+        direct2: document.getElementById("direct2").value.trim()
+      };
+      state.ads = {};
+      AD_KEYS.forEach(k => { state.ads[k] = document.getElementById(k).value; });
+      document.getElementById("adsMsg").textContent = "Applied! Click Download data.json.";
+    };
+
+    document.getElementById("addVideoBtn").onclick = () => {
+      const title = document.getElementById("vTitle").value.trim();
+      if (!title) return;
+      const thumb = document.getElementById("vThumb").value.trim();
+      const url = document.getElementById("vUrl").value.trim();
+      const cat = document.getElementById("vCat").value.trim() || "General";
+      state.videos.unshift({
+        id: Date.now(),
+        title,
+        category: cat,
+        categories: [cat],
+        duration: document.getElementById("vDur").value.trim(),
+        publishTime: "Just now",
+        thumbnail: thumb,
+        url: url || thumb,
+        customLink: url,
+        views: 0,
+        likes: 0,
+        comments: []
+      });
+      document.getElementById("vTitle").value = "";
+      document.getElementById("vThumb").value = "";
+      document.getElementById("vUrl").value = "";
+      document.getElementById("vidMsg").textContent = "Added!";
+      renderVideos();
+    };
+
+    document.getElementById("clearAllBtn").onclick = () => { state.videos = []; renderVideos(); };
+
+    document.getElementById("downloadBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "data.json";
+      a.click();
+    };
+
+    document.getElementById("importFile").addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try { state = JSON.parse(r.result); syncUI(); alert("Imported data.json"); }
+        catch { alert("Invalid JSON"); }
+      };
+      r.readAsText(f);
+    });
+
+    (async () => {
+      try {
+        const res = await fetch("./data.json?t=" + Date.now());
+        state = await res.json();
+      } catch {}
+      syncUI();
+    })();
+  </script>
+</body>
+</html>
