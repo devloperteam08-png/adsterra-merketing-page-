@@ -1,0 +1,69 @@
+{
+  "siteTitle": "StreamTube",
+  "siteSubtitle": "",
+  "categories": [
+    {
+      "name": "All",
+      "color": "#ff0033"
+    },
+    {
+      "name": "Trending",
+      "color": "#3b82f6"
+    },
+    {
+      "name": "Viral",
+      "color": "#ec4899"
+    },
+    {
+      "name": "Music",
+      "color": "#8b5cf6"
+    },
+    {
+      "name": "Comedy",
+      "color": "#f59e0b"
+    },
+    {
+      "name": "Gaming",
+      "color": "#10b981"
+    },
+    {
+      "name": "Sports",
+      "color": "#ef4444"
+    },
+    {
+      "name": "News",
+      "color": "#06b6d4"
+    },
+    {
+      "name": "General",
+      "color": "#64748b"
+    }
+  ],
+  "directLinks": {
+    "direct1": "",
+    "direct2": ""
+  },
+  "ads": {
+    "popunder": "",
+    "socialBar": "",
+    "nativeBanner": "",
+    "banner728x90": "",
+    "banner468x60": "",
+    "banner320x50": "",
+    "banner300x250": "",
+    "banner160x600": "",
+    "banner160x300": ""
+  },
+  "playlists": [
+    {
+      "id": "pl_1",
+      "name": "Playlist 1 \u2014 Viral Mix",
+      "items": []
+    },
+    {
+      "id": "pl_2",
+      "name": "Playlist 2 \u2014 Clips",
+      "items": []
+    }
+  ]
+}
