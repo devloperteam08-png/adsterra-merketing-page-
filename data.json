@@ -15,20 +15,20 @@
     "direct2": ""
   },
   "ads": {
-    "popunder": "",
-    "socialBar": "",
-    "nativeBanner": "",
-    "banner728x90": "",
-    "banner468x60": "",
-    "banner320x50": "",
-    "banner300x250": "",
-    "banner160x600": "",
-    "banner160x300": ""
+     "popunder": "<script data-cfasync=\"false\" src=\"https://accountut.com/1/a33ad005def89d4d48a8489854e5ae41\"></script>",
+    "socialBar": "<script data-cfasync=\"false\" src=\"https://bellnewyork.org/14/c1bd403ac5c2ded54184c1f52e2fe037\"></script>",
+    "nativeBanner": "<script async fetchpriority=\"high\" data-cfasync=\"false\" src=\"https://bellnewyork.org/21/d11c0cd3718c5901f80f5c6bc7d2a1a3\"></script>\n<div id=\"container-d11c0cd3718c5901f80f5c6bc7d2a1a3\"></div>",
+    "banner728x90": "<script>\n  atOptions = {\n    'key' : '8d77e6f49045bb2f388a9012b49390aa',\n    'format' : 'iframe',\n    'height' : 90,\n    'width' : 728,\n    'params' : {}\n  };\n</script>\n<script data-cfasync=\"false\" src=\"https://bellnewyork.org/22/8d77e6f49045bb2f388a9012b49390aa\"></script>",
+    "banner468x60": "<script>\n  atOptions = {\n    'key' : '79c500f9fd4b0956af1fa7355ca30de2',\n    'format' : 'iframe',\n    'height' : 60,\n    'width' : 468,\n    'params' : {}\n  };\n</script>\n<script data-cfasync=\"false\" src=\"https://bellnewyork.org/22/79c500f9fd4b0956af1fa7355ca30de2\"></script>",
+    "banner320x50": "<script>\n  atOptions = {\n    'key' : '91e1e49929cc24aca8e9364312152860',\n    'format' : 'iframe',\n    'height' : 50,\n    'width' : 320,\n    'params' : {}\n  };\n</script>\n<script data-cfasync=\"false\" src=\"https://bellnewyork.org/22/91e1e49929cc24aca8e9364312152860\"></script>",
+    "banner300x250": "<script>\n  atOptions = {\n    'key' : '43ad775b12896f784d3d94eb7295f259',\n    'format' : 'iframe',\n    'height' : 250,\n    'width' : 300,\n    'params' : {}\n  };\n</script>\n<script data-cfasync=\"false\" src=\"https://bellnewyork.org/22/43ad775b12896f784d3d94eb7295f259\"></script>",
+    "banner160x600": "<script>\n  atOptions = {\n    'key' : '2cb851aac0413038f37fadc1c5541f30',\n    'format' : 'iframe',\n    'height' : 600,\n    'width' : 160,\n    'params' : {}\n  };\n</script>\n<script data-cfasync=\"false\" src=\"https://bellnewyork.org/22/2cb851aac0413038f37fadc1c5541f30\"></script>",
+    "banner160x300": "<script>\n  atOptions = {\n    'key' : '7878385a143f815703920c72bd2505c7',\n    'format' : 'iframe',\n    'height' : 300,\n    'width' : 160,\n    'params' : {}\n  };\n</script>\n<script data-cfasync=\"false\" src=\"https://bellnewyork.org/22/7878385a143f815703920c72bd2505c7\"></script>"
   },
   "videos": [
     {
       "id": 1,
-      "title": "Sample Viral Video \u2014 Replace or Edit in Admin Panel",
+      "title": "Sample Viral Video — Replace or Edit in Admin Panel",
       "channel": "Viral Studio",
       "subscribers": "120K subscribers",
       "category": "Trending",
@@ -43,14 +43,14 @@
         {
           "author": "Rahim Ahmed",
           "time": "1 hour ago",
-          "text": "\u0996\u09c1\u09ac \u09b8\u09c1\u09a8\u09cd\u09a6\u09b0 \u09ad\u09bf\u09a1\u09bf\u0993! Full link \u09a8\u09bf\u099a\u09c7 \u09a6\u09c7\u0993\u09df\u09be \u0986\u099b\u09c7:",
+          "text": "খুব সুন্দর ভিডিও! Full link নিচে দেওয়া আছে:",
           "link": "https://example.com",
           "likes": 24
         },
         {
           "author": "Sadia Islam",
           "time": "45 minutes ago",
-          "text": "\u09a6\u09be\u09b0\u09c1\u09a3 \u09b9\u09df\u09c7\u099b\u09c7, \u09aa\u09b0\u09c7\u09b0 \u09aa\u09b0\u09cd\u09ac \u0995\u09ac\u09c7 \u0986\u09b8\u09ac\u09c7?",
+          "text": "দারুণ হয়েছে, পরের পর্ব কবে আসবে?",
           "link": "",
           "likes": 8
         }
@@ -73,7 +73,7 @@
     },
     {
       "id": 3,
-      "title": "New Viral Story Video \u2014 Full Episode HD",
+      "title": "New Viral Story Video — Full Episode HD",
       "channel": "Story Time BD",
       "subscribers": "210K subscribers",
       "category": "Stories",
